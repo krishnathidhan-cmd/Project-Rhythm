@@ -15,6 +15,9 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Extract Android project
+        run: unzip ProjectRhythm-Android-Starter.zip -d .
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
