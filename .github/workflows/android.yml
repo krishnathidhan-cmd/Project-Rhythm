@@ -62,6 +62,29 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Align Java and Kotlin JVM targets
+        shell: bash
+        run: |
+          BUILD_FILE="${{ steps.project.outputs.project_dir }}/app/build.gradle.kts"
+          python3 - "$BUILD_FILE" <<'PY'
+          import re, sys
+          p = sys.argv[1]
+          s = open(p, encoding="utf-8").read()
+          if "compileOptions" not in s:
+              s, n = re.subn(r'(android\\s*\\{)', r'''\\1
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }''', s, count=1)
+              if n != 1:
+                  raise SystemExit("Could not find android { block in app/build.gradle.kts")
+          else:
+              s = re.sub(r'sourceCompatibility\\s*=\\s*JavaVersion\\.VERSION_1_8', 'sourceCompatibility = JavaVersion.VERSION_17', s)
+              s = re.sub(r'targetCompatibility\\s*=\\s*JavaVersion\\.VERSION_1_8', 'targetCompatibility = JavaVersion.VERSION_17', s)
+          open(p, "w", encoding="utf-8").write(s)
+          print("Java compile target aligned to JVM 17")
+          PY
+
       - name: Build debug APK
         run: gradle -p "${{ steps.project.outputs.project_dir }}" assembleDebug --stacktrace
 
