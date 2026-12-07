@@ -15,36 +15,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Find and extract project ZIP
+      - name: Find and extract Project Rhythm ZIP
         shell: bash
         run: |
-          echo "Searching for Project Rhythm ZIP..."
+          ZIP_FILE=$(find . -type f -name 'ProjectRhythm-Android-Starter2.zip' -print -quit)
 
-          ZIP_FILE=$(find . -type f -name 'ProjectRhythm-Android-Starter.zip' -print -quit)
-
-          if [ -n "$ZIP_FILE" ]; then
-            echo "Found ZIP: $ZIP_FILE"
-            unzip -o "$ZIP_FILE" -d extracted
-          else
-            echo "ZIP not found. Checking for extracted project..."
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: Project ZIP not found!"
+            find . -maxdepth 4 -type f
+            exit 1
           fi
 
-          echo "Repository files:"
-          find . -maxdepth 4 -type f | head -100
+          echo "Found ZIP: $ZIP_FILE"
+          mkdir -p extracted
+          unzip -o "$ZIP_FILE" -d extracted
 
       - name: Locate Android project
         id: project
         shell: bash
         run: |
-          PROJECT_FILE=$(find extracted . -type f -name 'settings.gradle.kts' -not -path './.git/*' -print -quit)
+          PROJECT_FILE=$(find extracted -type f -name 'settings.gradle.kts' -print -quit)
 
           if [ -z "$PROJECT_FILE" ]; then
-            echo "Android project settings.gradle.kts not found."
+            echo "ERROR: settings.gradle.kts not found!"
+            find extracted -maxdepth 5 -type f
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
-          echo "Project directory: $PROJECT_DIR"
+          echo "Project found at: $PROJECT_DIR"
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
@@ -59,7 +58,7 @@ jobs:
           gradle-version: '8.13'
 
       - name: Build debug APK
-        run: gradle -p "${{ steps.project.outputs.project_dir }}" assembleDebug
+        run: gradle -p "${{ steps.project.outputs.project_dir }}" assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
