@@ -18,10 +18,10 @@ jobs:
       - name: Find and extract Project Rhythm ZIP
         shell: bash
         run: |
-          ZIP_FILE=$(find . -type f -name 'ProjectRhythm-Android-Starter (2).zip' -print -quit)
+          ZIP_FILE=$(find . -type f -name 'ProjectRhythm-Fixed.zip' -print -quit)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Project ZIP not found!"
+            echo "ERROR: ProjectRhythm-Fixed.zip not found!"
             find . -maxdepth 4 -type f
             exit 1
           fi
